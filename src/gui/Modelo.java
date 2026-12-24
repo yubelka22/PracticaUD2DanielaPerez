@@ -109,4 +109,58 @@ public class Modelo {
             return null;
         }
     }
+
+    public void insertarProveedor(String nombre, String email, String telefono, String direccion) {
+        try {
+            String sql = "insert into proveedores (nombre, email, telefono, direccion) values (?, ?, ?, ?)";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            ps.setString(1, nombre);
+            ps.setString(2, email);
+            ps.setString(3, telefono);
+            ps.setString(4, direccion);
+            ps.executeUpdate();
+            ps.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void modificarProveedor(int id, String nombre, String email, String telefono, String direccion) {
+        try {
+            String sql = "update proveedores set nombre = ?, email = ?, telefono = ?, direccion = ? where idproveedor = ?";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            ps.setString(1, nombre);
+            ps.setString(2, email);
+            ps.setString(3, telefono);
+            ps.setString(4, direccion);
+            ps.setInt(5, id);
+            ps.executeUpdate();
+            ps.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void borrarProveedor(int id) {
+        try {
+            String sql = "delete from proveedores where idproveedor = ?";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            ps.setInt(1, id);
+            ps.executeUpdate();
+            ps.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public ResultSet consultarProveedores() {
+        try {
+            String sql = "select idproveedor as 'ID', nombre as 'Nombre', email as 'Email', telefono as 'Teléfono', direccion as 'Dirección' from proveedores";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            return ps.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 }
