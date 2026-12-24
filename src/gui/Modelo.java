@@ -8,6 +8,7 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Date;
 
 public class Modelo {
 
@@ -156,6 +157,60 @@ public class Modelo {
     public ResultSet consultarProveedores() {
         try {
             String sql = "select idproveedor as 'ID', nombre as 'Nombre', email as 'Email', telefono as 'Teléfono', direccion as 'Dirección' from proveedores";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            return ps.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public void insertarEmpleado(String nombre, String apellidos, String puesto, Date fechaContratacion) {
+        try {
+            String sql = "insert into empleados (nombre, apellidos, puesto, fechacontratacion) values (?, ?, ?, ?)";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            ps.setString(1, nombre);
+            ps.setString(2, apellidos);
+            ps.setString(3, puesto);
+            ps.setDate(4, fechaContratacion);
+            ps.executeUpdate();
+            ps.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void modificarEmpleado(int id, String nombre, String apellidos, String puesto, Date fechaContratacion) {
+        try {
+            String sql = "update empleados set nombre = ?, apellidos = ?, puesto = ?, fechacontratacion = ? where idempleado = ?";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            ps.setString(1, nombre);
+            ps.setString(2, apellidos);
+            ps.setString(3, puesto);
+            ps.setDate(4, fechaContratacion);
+            ps.setInt(5, id);
+            ps.executeUpdate();
+            ps.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void borrarEmpleado(int id) {
+        try {
+            String sql = "delete from empleados where idempleado = ?";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            ps.setInt(1, id);
+            ps.executeUpdate();
+            ps.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public ResultSet consultarEmpleados() {
+        try {
+            String sql = "select idempleado as 'ID', nombre as 'Nombre', apellidos as 'Apellidos', puesto as 'Puesto', fechacontratacion as 'Fecha contratación' from empleados";
             PreparedStatement ps = conexion.prepareStatement(sql);
             return ps.executeQuery();
         } catch (SQLException e) {
