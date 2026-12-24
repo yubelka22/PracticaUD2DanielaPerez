@@ -1,14 +1,17 @@
 package gui;
 
 import java.io.BufferedReader;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Date;
+import java.util.Properties;
 
 public class Modelo {
 
@@ -19,7 +22,7 @@ public class Modelo {
     private Connection conexion;
 
     public Modelo() {
-        //getPropValues();
+        getPropValues();
     }
 
     public void conectar() {
@@ -217,5 +220,146 @@ public class Modelo {
             e.printStackTrace();
             return null;
         }
+    }
+
+    public void insertarZapato(String modelo, int talla, String color, float precio, String tipo,
+                               Date fechaEntrada, int idMarca, int idProveedor, int idEmpleado) {
+        try {
+            String sql = "insert into zapatos (modelo, talla, color, precio, tipo, fechaentrada, idmarca, idproveedor, idempleado) " +
+                    "values (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            ps.setString(1, modelo);
+            ps.setInt(2, talla);
+            ps.setString(3, color);
+            ps.setFloat(4, precio);
+            ps.setString(5, tipo);
+            ps.setDate(6, fechaEntrada);
+            ps.setInt(7, idMarca);
+            ps.setInt(8, idProveedor);
+            ps.setInt(9, idEmpleado);
+            ps.executeUpdate();
+            ps.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void modificarZapato(int id, String modelo, int talla, String color, float precio, String tipo,
+                                Date fechaEntrada, int idMarca, int idProveedor, int idEmpleado) {
+        try {
+            String sql = "update zapatos set modelo = ?, talla = ?, color = ?, precio = ?, tipo = ?, " +
+                    "fechaentrada = ?, idmarca = ?, idproveedor = ?, idempleado = ? where idzapato = ?";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            ps.setString(1, modelo);
+            ps.setInt(2, talla);
+            ps.setString(3, color);
+            ps.setFloat(4, precio);
+            ps.setString(5, tipo);
+            ps.setDate(6, fechaEntrada);
+            ps.setInt(7, idMarca);
+            ps.setInt(8, idProveedor);
+            ps.setInt(9, idEmpleado);
+            ps.setInt(10, id);
+            ps.executeUpdate();
+            ps.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void borrarZapato(int id) {
+        try {
+            String sql = "delete from zapatos where idzapato = ?";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            ps.setInt(1, id);
+            ps.executeUpdate();
+            ps.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public ResultSet consultarZapatos() {
+        try {
+            String sql = "select z.idzapato as 'ID', z.modelo as 'Modelo', z.talla as 'Talla', z.color as 'Color', " +
+                    "z.precio as 'Precio', z.tipo as 'Tipo', z.fechaentrada as 'Fecha entrada', " +
+                    "m.nombre as 'Marca', p.nombre as 'Proveedor', e.nombre as 'Empleado' " +
+                    "from zapatos z " +
+                    "inner join marcas m on z.idmarca = m.idmarca " +
+                    "inner join proveedores p on z.idproveedor = p.idproveedor " +
+                    "inner join empleados e on z.idempleado = e.idempleado";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            return ps.executeQuery();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public boolean zapatoModeloYaExiste(String modelo) {
+        try {
+            String sql = "select existeModelo(?)";
+            PreparedStatement ps = conexion.prepareStatement(sql);
+            ps.setString(1, modelo);
+            ResultSet rs = ps.executeQuery();
+            rs.next();
+            boolean existe = rs.getBoolean(1);
+            rs.close();
+            ps.close();
+            return existe;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public void getPropValues() {
+        try {
+            Properties prop = new Properties();
+            FileInputStream fis = new FileInputStream("config.properties");
+            prop.load(fis);
+            ip = prop.getProperty("ip");
+            user = prop.getProperty("user");
+            password = prop.getProperty("pass");
+            adminPassword = prop.getProperty("admin");
+            fis.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void setPropValues(String nuevaIp, String nuevoUser, String nuevaPass, String nuevoAdmin) {
+        try {
+            Properties prop = new Properties();
+            prop.setProperty("ip", nuevaIp);
+            prop.setProperty("user", nuevoUser);
+            prop.setProperty("pass", nuevaPass);
+            prop.setProperty("admin", nuevoAdmin);
+            FileOutputStream fos = new FileOutputStream("config.properties");
+            prop.store(fos, null);
+            fos.close();
+            ip = nuevaIp;
+            user = nuevoUser;
+            password = nuevaPass;
+            adminPassword = nuevoAdmin;
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public String getIp() {
+        return ip;
+    }
+
+    public String getUser() {
+        return user;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public String getAdminPassword() {
+        return adminPassword;
     }
 }
