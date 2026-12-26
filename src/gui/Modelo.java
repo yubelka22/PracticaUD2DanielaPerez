@@ -1,351 +1,21 @@
 package gui;
 
-import java.io.BufferedReader;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.FileReader;
-import java.io.IOException;
-import java.sql.Connection;
-import java.sql.Date;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.io.*;
+import java.sql.*;
+import java.time.LocalDate;
 import java.util.Properties;
 
 public class Modelo {
-
     private String ip;
     private String user;
     private String password;
     private String adminPassword;
-    private Connection conexion;
 
     public Modelo() {
         getPropValues();
     }
 
-    public void conectar() {
-        try {
-            conexion = DriverManager.getConnection(
-                    "jdbc:mysql://" + ip + ":3306/zapateriabd", user, password);
-        } catch (SQLException e) {
-            try {
-                conexion = DriverManager.getConnection(
-                        "jdbc:mysql://" + ip + ":3306/", user, password);
-                String sql = leerFichero("basedatos_java.sql");
-                String[] sentencias = sql.split("--");
-                for (String sentencia : sentencias) {
-                    if (!sentencia.trim().isEmpty()) {
-                        PreparedStatement ps = conexion.prepareStatement(sentencia);
-                        ps.executeUpdate();
-                        ps.close();
-                    }
-                }
-                conexion.close();
-                conexion = DriverManager.getConnection(
-                        "jdbc:mysql://" + ip + ":3306/zapateriabd", user, password);
-            } catch (SQLException | IOException ex) {
-                ex.printStackTrace();
-            }
-        }
-    }
-
-    private String leerFichero(String nombre) throws IOException {
-        StringBuilder contenido = new StringBuilder();
-        BufferedReader br = new BufferedReader(new FileReader(nombre));
-        String linea;
-        while ((linea = br.readLine()) != null) {
-            contenido.append(linea).append("\n");
-        }
-        br.close();
-        return contenido.toString();
-    }
-
-    public void insertarMarca(String nombre, String pais, String telefono) {
-        try {
-            String sql = "insert into marcas (nombre, pais, telefono) values (?, ?, ?)";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setString(1, nombre);
-            ps.setString(2, pais);
-            ps.setString(3, telefono);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void modificarMarca(int id, String nombre, String pais, String telefono) {
-        try {
-            String sql = "update marcas set nombre = ?, pais = ?, telefono = ? where idmarca = ?";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setString(1, nombre);
-            ps.setString(2, pais);
-            ps.setString(3, telefono);
-            ps.setInt(4, id);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void borrarMarca(int id) {
-        try {
-            String sql = "delete from marcas where idmarca = ?";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setInt(1, id);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public ResultSet consultarMarcas() {
-        try {
-            String sql = "select idmarca as 'ID', nombre as 'Nombre', pais as 'País', telefono as 'Teléfono' from marcas";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            return ps.executeQuery();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    public void insertarProveedor(String nombre, String email, String telefono, String direccion) {
-        try {
-            String sql = "insert into proveedores (nombre, email, telefono, direccion) values (?, ?, ?, ?)";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setString(1, nombre);
-            ps.setString(2, email);
-            ps.setString(3, telefono);
-            ps.setString(4, direccion);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void modificarProveedor(int id, String nombre, String email, String telefono, String direccion) {
-        try {
-            String sql = "update proveedores set nombre = ?, email = ?, telefono = ?, direccion = ? where idproveedor = ?";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setString(1, nombre);
-            ps.setString(2, email);
-            ps.setString(3, telefono);
-            ps.setString(4, direccion);
-            ps.setInt(5, id);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void borrarProveedor(int id) {
-        try {
-            String sql = "delete from proveedores where idproveedor = ?";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setInt(1, id);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public ResultSet consultarProveedores() {
-        try {
-            String sql = "select idproveedor as 'ID', nombre as 'Nombre', email as 'Email', telefono as 'Teléfono', direccion as 'Dirección' from proveedores";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            return ps.executeQuery();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    public void insertarEmpleado(String nombre, String apellidos, String puesto, Date fechaContratacion) {
-        try {
-            String sql = "insert into empleados (nombre, apellidos, puesto, fechacontratacion) values (?, ?, ?, ?)";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setString(1, nombre);
-            ps.setString(2, apellidos);
-            ps.setString(3, puesto);
-            ps.setDate(4, fechaContratacion);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void modificarEmpleado(int id, String nombre, String apellidos, String puesto, Date fechaContratacion) {
-        try {
-            String sql = "update empleados set nombre = ?, apellidos = ?, puesto = ?, fechacontratacion = ? where idempleado = ?";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setString(1, nombre);
-            ps.setString(2, apellidos);
-            ps.setString(3, puesto);
-            ps.setDate(4, fechaContratacion);
-            ps.setInt(5, id);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void borrarEmpleado(int id) {
-        try {
-            String sql = "delete from empleados where idempleado = ?";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setInt(1, id);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public ResultSet consultarEmpleados() {
-        try {
-            String sql = "select idempleado as 'ID', nombre as 'Nombre', apellidos as 'Apellidos', puesto as 'Puesto', fechacontratacion as 'Fecha contratación' from empleados";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            return ps.executeQuery();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    public void insertarZapato(String modelo, int talla, String color, float precio, String tipo,
-                               Date fechaEntrada, int idMarca, int idProveedor, int idEmpleado) {
-        try {
-            String sql = "insert into zapatos (modelo, talla, color, precio, tipo, fechaentrada, idmarca, idproveedor, idempleado) " +
-                    "values (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setString(1, modelo);
-            ps.setInt(2, talla);
-            ps.setString(3, color);
-            ps.setFloat(4, precio);
-            ps.setString(5, tipo);
-            ps.setDate(6, fechaEntrada);
-            ps.setInt(7, idMarca);
-            ps.setInt(8, idProveedor);
-            ps.setInt(9, idEmpleado);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void modificarZapato(int id, String modelo, int talla, String color, float precio, String tipo,
-                                Date fechaEntrada, int idMarca, int idProveedor, int idEmpleado) {
-        try {
-            String sql = "update zapatos set modelo = ?, talla = ?, color = ?, precio = ?, tipo = ?, " +
-                    "fechaentrada = ?, idmarca = ?, idproveedor = ?, idempleado = ? where idzapato = ?";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setString(1, modelo);
-            ps.setInt(2, talla);
-            ps.setString(3, color);
-            ps.setFloat(4, precio);
-            ps.setString(5, tipo);
-            ps.setDate(6, fechaEntrada);
-            ps.setInt(7, idMarca);
-            ps.setInt(8, idProveedor);
-            ps.setInt(9, idEmpleado);
-            ps.setInt(10, id);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void borrarZapato(int id) {
-        try {
-            String sql = "delete from zapatos where idzapato = ?";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setInt(1, id);
-            ps.executeUpdate();
-            ps.close();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public ResultSet consultarZapatos() {
-        try {
-            String sql = "select z.idzapato as 'ID', z.modelo as 'Modelo', z.talla as 'Talla', z.color as 'Color', " +
-                    "z.precio as 'Precio', z.tipo as 'Tipo', z.fechaentrada as 'Fecha entrada', " +
-                    "m.nombre as 'Marca', p.nombre as 'Proveedor', e.nombre as 'Empleado' " +
-                    "from zapatos z " +
-                    "inner join marcas m on z.idmarca = m.idmarca " +
-                    "inner join proveedores p on z.idproveedor = p.idproveedor " +
-                    "inner join empleados e on z.idempleado = e.idempleado";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            return ps.executeQuery();
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    public boolean zapatoModeloYaExiste(String modelo) {
-        try {
-            String sql = "select existeModelo(?)";
-            PreparedStatement ps = conexion.prepareStatement(sql);
-            ps.setString(1, modelo);
-            ResultSet rs = ps.executeQuery();
-            rs.next();
-            boolean existe = rs.getBoolean(1);
-            rs.close();
-            ps.close();
-            return existe;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    public void getPropValues() {
-        try {
-            Properties prop = new Properties();
-            FileInputStream fis = new FileInputStream("config.properties");
-            prop.load(fis);
-            ip = prop.getProperty("ip");
-            user = prop.getProperty("user");
-            password = prop.getProperty("pass");
-            adminPassword = prop.getProperty("admin");
-            fis.close();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void setPropValues(String nuevaIp, String nuevoUser, String nuevaPass, String nuevoAdmin) {
-        try {
-            Properties prop = new Properties();
-            prop.setProperty("ip", nuevaIp);
-            prop.setProperty("user", nuevoUser);
-            prop.setProperty("pass", nuevaPass);
-            prop.setProperty("admin", nuevoAdmin);
-            FileOutputStream fos = new FileOutputStream("config.properties");
-            prop.store(fos, null);
-            fos.close();
-            ip = nuevaIp;
-            user = nuevoUser;
-            password = nuevaPass;
-            adminPassword = nuevoAdmin;
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
+    private Connection conexion;
 
     public String getIp() {
         return ip;
@@ -361,5 +31,466 @@ public class Modelo {
 
     public String getAdminPassword() {
         return adminPassword;
+    }
+
+    void conectar() {
+
+        try {
+            conexion = DriverManager.getConnection(
+                    "jdbc:mysql://"+ip+":3306/zapateriabd",user, password);
+        } catch (SQLException sqle) {
+            try {
+                conexion = DriverManager.getConnection(
+                        "jdbc:mysql://"+ip+":3306/",user, password);
+
+                PreparedStatement statement = null;
+
+                String code = leerFichero();
+                String[] query = code.split("--");
+                for (String aQuery : query) {
+                    statement = conexion.prepareStatement(aQuery);
+                    statement.executeUpdate();
+                }
+                assert statement != null;
+                statement.close();
+
+            } catch (SQLException | IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private String leerFichero() throws IOException {
+        BufferedReader reader = new BufferedReader(new FileReader("basedatos_java.sql"));
+        String linea;
+        StringBuilder stringBuilder = new StringBuilder();
+        while ((linea = reader.readLine()) != null) {
+            stringBuilder.append(linea);
+            stringBuilder.append(" ");
+        }
+        return stringBuilder.toString();
+    }
+
+    void desconectar() {
+        try {
+            conexion.close();
+            conexion = null;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+
+    void insertarMarca(String nombre, String pais, String telefono) {
+        String sentenciaSql = "INSERT INTO marcas(nombre, pais, telefono) VALUES (?,?,?)";
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setString(1, nombre);
+            sentencia.setString(2, pais);
+            sentencia.setString(3, telefono);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void insertarProveedor(String nombre, String email, String telefono, String direccion) {
+        String sentenciaSql = "INSERT INTO proveedores(nombre, email, telefono, direccion) VALUES (?,?,?,?)";
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setString(1, nombre);
+            sentencia.setString(2, email);
+            sentencia.setString(3, telefono);
+            sentencia.setString(4, direccion);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void insertarEmpleado(String nombre, String apellidos, String puesto, LocalDate fechaContratacion) {
+        String sentenciaSql = "INSERT INTO empleados(nombre, apellidos, puesto, fechacontratacion) VALUES (?,?,?,?)";
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setString(1, nombre);
+            sentencia.setString(2, apellidos);
+            sentencia.setString(3, puesto);
+            sentencia.setDate(4, Date.valueOf(fechaContratacion));
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void insertarZapato(String modelo, int talla, String color, float precio, String tipo,
+                        LocalDate fechaEntrada, String marca, String proveedor, String empleado) {
+        String sentenciaSql = "INSERT INTO zapatos(modelo, talla, color, precio, tipo, fechaentrada," +
+                "idmarca, idproveedor, idempleado) VALUES (?,?,?,?,?,?,?,?,?)";
+        int idMarca = Integer.valueOf(marca.split(" ")[0]);
+        int idProveedor = Integer.valueOf(proveedor.split(" ")[0]);
+        int idEmpleado = Integer.valueOf(empleado.split(" ")[0]);
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setString(1, modelo);
+            sentencia.setInt(2, talla);
+            sentencia.setString(3, color);
+            sentencia.setFloat(4, precio);
+            sentencia.setString(5, tipo);
+            sentencia.setDate(6, Date.valueOf(fechaEntrada));
+            sentencia.setInt(7, idMarca);
+            sentencia.setInt(8, idProveedor);
+            sentencia.setInt(9, idEmpleado);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void modificarMarca(String nombre, String pais, String telefono, int idmarca) {
+        String sentenciaSql = "UPDATE marcas SET nombre=?,pais=?,telefono=? WHERE idmarca=?";
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setString(1, nombre);
+            sentencia.setString(2, pais);
+            sentencia.setString(3, telefono);
+            sentencia.setInt(4, idmarca);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void modificarProveedor(String nombre, String email, String telefono, String direccion, int idproveedor) {
+        String sentenciaSql = "UPDATE proveedores SET nombre=?,email=?,telefono=?,direccion=? WHERE idproveedor=?";
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setString(1, nombre);
+            sentencia.setString(2, email);
+            sentencia.setString(3, telefono);
+            sentencia.setString(4, direccion);
+            sentencia.setInt(5, idproveedor);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void modificarEmpleado(String nombre, String apellidos, String puesto, LocalDate fechaContratacion, int idempleado) {
+        String sentenciaSql = "UPDATE empleados SET nombre=?,apellidos=?,puesto=?,fechacontratacion=? WHERE idempleado=?";
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setString(1, nombre);
+            sentencia.setString(2, apellidos);
+            sentencia.setString(3, puesto);
+            sentencia.setDate(4, Date.valueOf(fechaContratacion));
+            sentencia.setInt(5, idempleado);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void modificarZapato(String modelo, int talla, String color, float precio, String tipo,
+                         LocalDate fechaEntrada, String marca, String proveedor, String empleado, int idzapato) {
+        String sentenciaSql = "UPDATE zapatos SET modelo=?,talla=?,color=?,precio=?,tipo=?,fechaentrada=?," +
+                "idmarca=?,idproveedor=?,idempleado=? WHERE idzapato=?";
+        int idMarca = Integer.valueOf(marca.split(" ")[0]);
+        int idProveedor = Integer.valueOf(proveedor.split(" ")[0]);
+        int idEmpleado = Integer.valueOf(empleado.split(" ")[0]);
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setString(1, modelo);
+            sentencia.setInt(2, talla);
+            sentencia.setString(3, color);
+            sentencia.setFloat(4, precio);
+            sentencia.setString(5, tipo);
+            sentencia.setDate(6, Date.valueOf(fechaEntrada));
+            sentencia.setInt(7, idMarca);
+            sentencia.setInt(8, idProveedor);
+            sentencia.setInt(9, idEmpleado);
+            sentencia.setInt(10, idzapato);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void borrarMarca(int idmarca) {
+        String sentenciaSql = "DELETE FROM marcas WHERE idmarca = ?";
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setInt(1, idmarca);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void borrarProveedor(int idproveedor) {
+        String sentenciaSql = "DELETE FROM proveedores WHERE idproveedor = ?";
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setInt(1, idproveedor);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void borrarEmpleado(int idempleado) {
+        String sentenciaSql = "DELETE FROM empleados WHERE idempleado = ?";
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setInt(1, idempleado);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void borrarZapato(int idzapato) {
+        String sentenciaSql = "DELETE FROM zapatos WHERE idzapato = ?";
+        PreparedStatement sentencia = null;
+        try {
+            sentencia = conexion.prepareStatement(sentenciaSql);
+            sentencia.setInt(1, idzapato);
+            sentencia.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            if (sentencia != null) {
+                try {
+                    sentencia.close();
+                } catch (SQLException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    ResultSet consultarMarcas() throws SQLException {
+        String sentenciaSql = "SELECT idmarca as 'ID', " +
+                "nombre as 'Nombre', " +
+                "pais as 'País', " +
+                "telefono as 'Teléfono' " +
+                "FROM marcas";
+        PreparedStatement sentencia = null;
+        ResultSet resultado = null;
+        sentencia = conexion.prepareStatement(sentenciaSql);
+        resultado = sentencia.executeQuery();
+        return resultado;
+    }
+
+    ResultSet consultarProveedores() throws SQLException {
+        String sentenciaSql = "SELECT idproveedor as 'ID', " +
+                "nombre as 'Nombre', " +
+                "email as 'Email', " +
+                "telefono as 'Teléfono', " +
+                "direccion as 'Dirección' " +
+                "FROM proveedores";
+        PreparedStatement sentencia = null;
+        ResultSet resultado = null;
+        sentencia = conexion.prepareStatement(sentenciaSql);
+        resultado = sentencia.executeQuery();
+        return resultado;
+    }
+
+    ResultSet consultarEmpleados() throws SQLException {
+        String sentenciaSql = "SELECT idempleado as 'ID', " +
+                "nombre as 'Nombre', " +
+                "apellidos as 'Apellidos', " +
+                "puesto as 'Puesto', " +
+                "fechacontratacion as 'Fecha de contratación' " +
+                "FROM empleados";
+        PreparedStatement sentencia = null;
+        ResultSet resultado = null;
+        sentencia = conexion.prepareStatement(sentenciaSql);
+        resultado = sentencia.executeQuery();
+        return resultado;
+    }
+
+    ResultSet consultarZapatos() throws SQLException {
+        String sentenciaSql = "SELECT z.idzapato as 'ID', " +
+                "z.modelo as 'Modelo', " +
+                "z.talla as 'Talla', " +
+                "z.color as 'Color', " +
+                "z.precio as 'Precio', " +
+                "z.tipo as 'Tipo', " +
+                "z.fechaentrada as 'Fecha de entrada', " +
+                "concat(m.idmarca, ' - ', m.nombre) as 'Marca', " +
+                "concat(p.idproveedor, ' - ', p.nombre) as 'Proveedor', " +
+                "concat(e.idempleado, ' - ', e.nombre) as 'Empleado' " +
+                "FROM zapatos as z " +
+                "inner join marcas as m " +
+                "on m.idmarca = z.idmarca " +
+                "inner join proveedores as p " +
+                "on p.idproveedor = z.idproveedor " +
+                "inner join empleados as e " +
+                "on e.idempleado = z.idempleado";
+        PreparedStatement sentencia = null;
+        ResultSet resultado = null;
+        sentencia = conexion.prepareStatement(sentenciaSql);
+        resultado = sentencia.executeQuery();
+        return resultado;
+    }
+
+    void getPropValues() {
+        InputStream inputStream = null;
+        try {
+            Properties prop = new Properties();
+            String propFileName = "config.properties";
+            inputStream = new FileInputStream(propFileName);
+            prop.load(inputStream);
+            ip = prop.getProperty("ip");
+            user = prop.getProperty("user");
+            password = prop.getProperty("pass");
+            adminPassword = prop.getProperty("admin");
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        } finally {
+            if (inputStream != null) {
+                try {
+                    inputStream.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+    }
+
+    void setPropValues(String ip, String user, String pass, String adminPass) {
+        try {
+            Properties prop = new Properties();
+            prop.setProperty("ip", ip);
+            prop.setProperty("user", user);
+            prop.setProperty("pass", pass);
+            prop.setProperty("admin", adminPass);
+            OutputStream out = new FileOutputStream("config.properties");
+            prop.store(out,null);
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        this.ip=ip;
+        this.user=user;
+        this.password=pass;
+        this.adminPassword=adminPass;
+    }
+
+    boolean zapatoModeloYaExiste(String modelo) {
+        String consulta = "SELECT existeModelo(?)";
+        PreparedStatement function;
+        boolean modeloExists = false;
+        try {
+            function = conexion.prepareStatement(consulta);
+            function.setString(1, modelo);
+            ResultSet rs = function.executeQuery();
+            rs.next();
+            modeloExists = rs.getBoolean(1);
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return modeloExists;
     }
 }
