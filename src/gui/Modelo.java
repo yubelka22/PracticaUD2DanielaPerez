@@ -80,14 +80,15 @@ public class Modelo {
         }
     }
 
-    void insertarMarca(String nombre, String pais, String telefono) {
-        String sentenciaSql = "INSERT INTO marcas(nombre, pais, telefono) VALUES (?,?,?)";
+    void insertarMarca(String nombre, String pais, String telefono, String descripcion) {
+        String sentenciaSql = "INSERT INTO marcas(nombre, pais, telefono, descripcion ) VALUES (?,?,?,?)";
         PreparedStatement sentencia = null;
         try {
             sentencia = conexion.prepareStatement(sentenciaSql);
             sentencia.setString(1, nombre);
             sentencia.setString(2, pais);
             sentencia.setString(3, telefono);
+            sentencia.setString(4, descripcion);
             sentencia.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -181,15 +182,16 @@ public class Modelo {
         }
     }
 
-    void modificarMarca(String nombre, String pais, String telefono, int idmarca) {
-        String sentenciaSql = "UPDATE marcas SET nombre=?,pais=?,telefono=? WHERE idmarca=?";
+    void modificarMarca(String nombre, String pais, String telefono, String descripcion, int idmarca) {
+        String sentenciaSql = "UPDATE marcas SET nombre=?,pais=?,telefono=?,descripcion=? WHERE idmarca=?";
         PreparedStatement sentencia = null;
         try {
             sentencia = conexion.prepareStatement(sentenciaSql);
             sentencia.setString(1, nombre);
             sentencia.setString(2, pais);
             sentencia.setString(3, telefono);
-            sentencia.setInt(4, idmarca);
+            sentencia.setString(4, descripcion);
+            sentencia.setInt(5, idmarca);
             sentencia.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();
@@ -370,7 +372,8 @@ public class Modelo {
         String sentenciaSql = "SELECT idmarca as 'ID', " +
                 "nombre as 'Nombre', " +
                 "pais as 'País', " +
-                "telefono as 'Teléfono' " +
+                "telefono as 'Teléfono', " +
+                "descripcion as 'Descripción' " +
                 "FROM marcas";
         PreparedStatement sentencia = null;
         ResultSet resultado = null;

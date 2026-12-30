@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS marcas (
 idmarca int auto_increment primary key,
 nombre varchar(50) not null,
 pais varchar(50),
-telefono varchar(9));
+telefono varchar(9),
+descripcion varchar(200));
 --
 CREATE TABLE IF NOT EXISTS proveedores (
 idproveedor int auto_increment primary key,
